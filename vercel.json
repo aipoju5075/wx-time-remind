@@ -1,0 +1,47 @@
+{
+  "version": 2,
+  "name": "wechat-health-reminder",
+  "routes": [
+    {
+      "src": "/api/wechat",
+      "dest": "/api/wechat.js"
+    },
+    {
+      "src": "/api/send",
+      "dest": "/api/send.js"
+    },
+    {
+      "src": "/api/cron",
+      "dest": "/api/cron.js"
+    },
+    {
+      "src": "/api/manage",
+      "dest": "/api/manage.js"
+    },
+    {
+      "src": "/api/reminders",
+      "dest": "/api/index.js"
+    },
+    {
+      "src": "/api/health",
+      "dest": "/api/index.js"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/api/index.js"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron",
+      "schedule": "0 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14 * * *"
+    }
+  ],
+  "env": {
+    "WECHAT_APPID": "@wechat_appid",
+    "WECHAT_SECRET": "@wechat_secret",
+    "WECHAT_OPENID": "@wechat_openid",
+    "WECHAT_TOKEN": "wechat_remind",
+    "CRON_SECRET": "@cron_secret"
+  }
+}
