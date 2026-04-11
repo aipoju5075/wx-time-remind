@@ -22,6 +22,64 @@ app.use((req, res, next) => {
   next();
 });
 
+// ==================== 微信服务器验证 ====================
+
+// Token，与微信后台配置一致
+const WECHAT_TOKEN = 'wechat_remind';
+
+/**
+ * 验证微信服务器签名
+ */
+function verifyWechatSignature(token, signature, timestamp, nonce) {
+  const crypto = require('crypto');
+  // 1. 将 token、timestamp、nonce 按字典序排序
+  const arr = [token, timestamp, nonce].sort();
+  // 2. 拼接成字符串
+  const str = arr.join('');
+  // 3. SHA1 加密
+  const sha1 = crypto.createHash('sha1');
+  sha1.update(str);
+  const hash = sha1.digest('hex');
+  // 4. 比对 signature
+  return hash === signature;
+}
+
+/**
+ * 微信服务器验证接口
+ * GET: 用于配置时验证
+ * POST: 接收微信消息推送
+ */
+app.all('/api/wechat', async (req, res) => {
+  const { signature, timestamp, nonce, echostr } = req.query;
+  
+  // GET 请求：微信服务器验证
+  if (req.method === 'GET') {
+    console.log('收到微信服务器验证请求:', { signature, timestamp, nonce, echostr });
+    
+    if (!signature || !timestamp || !nonce || !echostr) {
+      return res.status(400).send('缺少必要参数');
+    }
+    
+    const isValid = verifyWechatSignature(WECHAT_TOKEN, signature, timestamp, nonce);
+    
+    if (isValid) {
+      console.log('✅ 微信服务器验证成功');
+      // 必须原样返回 echostr
+      return res.send(echostr);
+    } else {
+      console.log('❌ 微信服务器验证失败');
+      return res.status(403).send('验证失败');
+    }
+  }
+  
+  // POST 请求：接收微信消息
+  if (req.method === 'POST') {
+    console.log('收到微信消息:', req.body);
+    // 这里可以处理用户发送的消息，返回自动回复
+    res.send('success');
+  }
+});
+
 // ==================== API 路由 ====================
 
 // 健康检查
@@ -299,6 +357,7 @@ async function startServer() {
       console.log('='.repeat(60));
       console.log(`📱 管理界面: http://localhost:${PORT}`);
       console.log(`🔧 API 地址: http://localhost:${PORT}/api`);
+      console.log(`🔗 微信回调: http://localhost:${PORT}/api/wechat`);
       console.log('='.repeat(60) + '\n');
     });
     
