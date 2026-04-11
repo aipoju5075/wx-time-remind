@@ -22,6 +22,9 @@ class Scheduler {
 
     console.log('🚀 正在启动定时任务调度器...');
     
+    // 确保数据库已准备好
+    await database.ready();
+    
     // 获取所有启用的提醒
     const reminders = await database.getAllReminders(true);
     

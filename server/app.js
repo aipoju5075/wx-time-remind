@@ -288,6 +288,10 @@ app.use((err, req, res, next) => {
 
 async function startServer() {
   try {
+    // 先等待数据库初始化完成
+    console.log('📦 正在初始化数据库...');
+    await database.ready();
+    
     // 启动 HTTP 服务
     app.listen(PORT, () => {
       console.log('\n' + '='.repeat(60));
@@ -302,7 +306,7 @@ async function startServer() {
     await scheduler.start();
     
   } catch (error) {
-    console.error('启动失败:', error);
+    console.error('❌ 启动失败:', error);
     process.exit(1);
   }
 }
